@@ -301,14 +301,23 @@
       const fg  = document.getElementById('preview-text').value;
       const fs  = parseInt(document.getElementById('font-size-slider').value, 10);
       const win = window.open('', '_blank');
+      // Static shell only; colours, sizes and the art go in through the DOM
+      // (style properties and textContent), never as HTML.
       win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
 <style>
   @media print { body { margin: 0; } }
-  body { margin: 0; background: ${bg}; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-  pre { font-family: 'Courier New', Courier, monospace; font-size: ${fs}px; line-height: ${lineHeightMult}; color: ${fg}; white-space: pre; padding: 40px; }
-</style></head><body><pre>${currentArt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+  body { margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  pre { font-family: 'Courier New', Courier, monospace; white-space: pre; padding: 40px; }
+</style></head><body><pre></pre>
 <script>window.onload=function(){window.print();window.close();}<\/script></body></html>`);
-      win.document.close();
+      const doc = win.document;
+      const pre = doc.querySelector('pre');
+      doc.body.style.background = bg;
+      pre.style.fontSize = `${fs}px`;
+      pre.style.lineHeight = String(lineHeightMult);
+      pre.style.color = fg;
+      pre.textContent = currentArt;
+      doc.close();
     }
 
     const FONT_LIST = [
@@ -1287,8 +1296,8 @@
 
       overlay.classList.add('open');
       document.body.style.overflow = 'hidden';
-      grid.innerHTML = FONT_LIST.map(f => `
-        <div class="af-card${f === currentFont ? ' af-current' : ''}" id="af-${CSS.escape(f)}" onclick="selectFont('${f.replace(/'/g,'\\\'')}')" title="Select ${f}">
+      grid.innerHTML = FONT_LIST.map((f, i) => `
+        <div class="af-card${f === currentFont ? ' af-current' : ''}" id="af-${CSS.escape(f)}" onclick="selectFont(FONT_LIST[${i}])" title="Select ${f}">
           <div class="af-card-label">${f}</div>
           <pre class="af-card-art"><span class="af-loading">rendering...</span></pre>
         </div>
